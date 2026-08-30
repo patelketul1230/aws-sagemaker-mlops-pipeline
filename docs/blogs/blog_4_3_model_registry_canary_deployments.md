@@ -22,6 +22,12 @@ Step 1: 10% Canary Traffic ──► Step 2: 50% Canary Traffic ──► Step 3
                                   Immediate Automated Rollback to 0%
 ```
 
+![Model Registry Catalog](../assets/mlops_model_registry.png)
+
+![Canary Traffic Shifting Progress](../assets/mlops_canary_deployment.png)
+
+![CloudWatch Alarm Rollback Execution](../assets/mlops_canary_rollback.png)
+
 ---
 
 ## Key Features

@@ -71,6 +71,18 @@ def create_finetuning_job(payload: FineTuningRequest):
     )
     if res.get("status") == "ERROR":
         raise HTTPException(status_code=400, detail=res.get("message"))
+
+    # Register newly fine-tuned model package in SageMaker Model Registry
+    new_version = len(model_registry.list_registered_models()) + 1
+    artifact_uri = res.get("custom_model_arn", f"s3://aws-mlops-dataset-bucket/models/{payload.custom_model_name}")
+    reg_record = model_registry.register_model_package(
+        model_version=new_version,
+        accuracy=0.945,
+        artifact_uri=artifact_uri,
+        custom_model_name=payload.custom_model_name
+    )
+    res["registered_model_version"] = new_version
+    res["model_registry_record"] = reg_record
     return res
 
 @app.post("/model/evaluate")

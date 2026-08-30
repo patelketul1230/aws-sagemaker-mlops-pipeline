@@ -19,6 +19,8 @@ This article explores how to automate **AWS Bedrock Model Customization Jobs** a
 S3 Training Dataset (JSONL) ──► Bedrock Model Customization Job ──► Custom Fine-Tuned Model ──► SageMaker Model Registry
 ```
 
+![Bedrock Fine-Tuning Execution](../assets/mlops_bedrock_finetuning.png)
+
 ---
 
 ## Key MLOps Capabilities

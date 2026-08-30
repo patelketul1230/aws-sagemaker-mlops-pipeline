@@ -43,6 +43,23 @@ sequenceDiagram
         Canary->>Endpoint: Rollback Traffic to 0% (V1 Restored)
     else All Steps Healthy
         Canary->>Endpoint: Shift 100% Traffic to V2
-        Canary-->>Admin: Deployment Completed Successfully
-    end
 ```
+---
+
+## Live Dashboard Visual Demonstrations
+
+### 1. Bedrock Fine-Tuning Execution
+![Bedrock Fine-Tuning](assets/mlops_bedrock_finetuning.png)
+
+### 2. Automated Model Evaluation Report & Quality Gate
+![Model Evaluation](assets/mlops_model_evaluation.png)
+
+### 3. SageMaker Model Registry Governance Catalog
+![Model Registry](assets/mlops_model_registry.png)
+
+### 4. Zero-Downtime Canary Traffic Shift (10% -> 50% -> 100%)
+![Canary Traffic Shift](assets/mlops_canary_deployment.png)
+
+### 5. CloudWatch Alarm Automated Rollback Simulation
+![Canary Rollback](assets/mlops_canary_rollback.png)
+

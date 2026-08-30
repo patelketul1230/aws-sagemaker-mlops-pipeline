@@ -13,9 +13,19 @@ The **Enterprise AWS Bedrock & SageMaker MLOps Pipeline** automates the entire m
 
 ![AWS SageMaker MLOps Architecture](docs/assets/sagemaker_mlops_aws_architecture_diagram.png)
 
-### Web UI Playground Interface
+### Web UI Playground Visual Showcase
 
-![Interactive Web UI Playground Demo](docs/assets/sagemaker_mlops_ui_demo.png)
+| Bedrock Model Fine-Tuning Job | Automated Model Evaluation & Quality Gate |
+|---|---|
+| ![Bedrock Fine-Tuning](docs/assets/mlops_bedrock_finetuning.png) | ![Model Evaluation](docs/assets/mlops_model_evaluation.png) |
+
+| SageMaker Model Registry Governance | Zero-Downtime Canary Traffic Shift |
+|---|---|
+| ![Model Registry](docs/assets/mlops_model_registry.png) | ![Canary Deployment](docs/assets/mlops_canary_deployment.png) |
+
+| Automated CloudWatch Alarm Rollback Simulation |
+|---|
+| ![Canary Rollback](docs/assets/mlops_canary_rollback.png) |
 
 ---
 

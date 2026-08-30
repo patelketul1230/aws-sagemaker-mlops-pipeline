@@ -4,52 +4,70 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AWS Bedrock & SageMaker MLOps Pipeline Playground</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0a0e17;
-            --bg-card: #131b2e;
+            --bg-primary: #0b0f19;
+            --bg-card: rgba(19, 27, 46, 0.8);
             --accent-primary: #3b82f6;
+            --accent-hover: #2563eb;
             --accent-green: #10b981;
             --accent-purple: #8b5cf6;
             --accent-red: #ef4444;
             --text-main: #f3f4f6;
             --text-muted: #9ca3af;
             --border-color: #1e293b;
+            --glass-border: rgba(255, 255, 255, 0.08);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-primary); color: var(--text-main); min-height: 100vh; padding: 2rem; }
         header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; }
+        .header-title-container { display: flex; align-items: center; gap: 1rem; }
         h1 { font-size: 1.5rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.75rem; }
-        .badge { background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple)); padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge { background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple)); padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; color: #fff; box-shadow: 0 0 12px rgba(59, 130, 246, 0.3); }
+        .status-badge { display: flex; align-items: center; gap: 0.5rem; background: #131b2e; border: 1px solid var(--border-color); padding: 0.4rem 0.9rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); display: inline-block; box-shadow: 0 0 8px var(--accent-green); }
+        .status-dot.disconnected { background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }
+        
         .nav-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; }
-        .tab-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
-        .tab-btn.active, .tab-btn:hover { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+        .tab-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(10px); }
+        .tab-btn.active, .tab-btn:hover { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3); }
         .tab-content { display: none; }
         .tab-content.active { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; }
-        .panel-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: #fff; }
+        
+        .panel { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.5rem; backdrop-filter: blur(12px); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .panel-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem; }
         .form-group { margin-bottom: 1.25rem; }
-        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
-        input, select { width: 100%; padding: 0.75rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 0.9rem; }
-        button.action-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, var(--accent-primary), #2563eb); border: none; border-radius: 6px; color: #fff; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        button.action-btn:hover { opacity: 0.9; }
-        pre { background: #080c14; padding: 1rem; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #34d399; overflow-x: auto; max-height: 400px; }
-        .metric-card { display: flex; justify-content: space-between; padding: 0.75rem; background: #080c14; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.85rem; }
+        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 500; }
+        input, select { width: 100%; padding: 0.75rem; background: #080c14; border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 0.9rem; transition: border-color 0.2s; }
+        input:focus, select:focus { outline: none; border-color: var(--accent-primary); }
+        
+        button.action-btn { width: 100%; padding: 0.85rem; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); border: none; border-radius: 6px; color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+        button.action-btn:hover { opacity: 0.95; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4); }
+        button.action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        pre { background: #060911; padding: 1.25rem; border-radius: 8px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #34d399; overflow-x: auto; max-height: 420px; border: 1px solid var(--border-color); line-height: 1.5; }
+        .error-output { color: #f87171 !important; }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>🤖 AWS Bedrock & SageMaker MLOps Playground</h1>
-        <div class="badge">AWS MLOPs v1.0</div>
+        <div class="header-title-container">
+            <h1>🤖 AWS Bedrock & SageMaker MLOps Playground</h1>
+            <div class="badge">AWS MLOps v1.0</div>
+        </div>
+        <div class="status-badge" id="api-status">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Connecting...</span>
+        </div>
     </header>
 
     <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('tab-finetune')">Bedrock Fine-Tuning</button>
-        <button class="tab-btn" onclick="switchTab('tab-eval')">Model Evaluation Jobs</button>
-        <button class="tab-btn" onclick="switchTab('tab-registry')">Model Registry Governance</button>
-        <button class="tab-btn" onclick="switchTab('tab-canary')">Canary Deployment</button>
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-finetune')">Bedrock Fine-Tuning</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-eval')">Model Evaluation Jobs</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-registry')">Model Registry Governance</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-canary')">Canary Deployment</button>
     </div>
 
     <!-- Tab 1: Fine-Tuning -->
@@ -71,7 +89,7 @@
                     <option value="amazon.titan-text-express-v1">Amazon Titan Text Express</option>
                 </select>
             </div>
-            <button class="action-btn" onclick="submitFineTuning()">Launch Fine-Tuning Job</button>
+            <button class="action-btn" id="ft-btn" onclick="submitFineTuning()">Launch Fine-Tuning Job</button>
         </div>
         <div class="panel">
             <div class="panel-title">Job Execution Output</div>
@@ -87,7 +105,7 @@
                 <label>Target Model Identifier</label>
                 <input type="text" id="eval-model-id" value="llama3-8b-custom-finetuned">
             </div>
-            <button class="action-btn" onclick="submitEvaluation()">Run Evaluation Job</button>
+            <button class="action-btn" id="eval-btn" onclick="submitEvaluation()">Run Evaluation Job</button>
         </div>
         <div class="panel">
             <div class="panel-title">Toxicity, ROUGE & Quality Gate Report</div>
@@ -110,11 +128,12 @@
                     <option value="REJECTED">REJECTED</option>
                 </select>
             </div>
-            <button class="action-btn" onclick="updateRegistry()">Update Approval Status</button>
+            <button class="action-btn" id="reg-btn" onclick="updateRegistry()">Update Approval Status</button>
+            <button class="action-btn" id="cat-btn" style="margin-top: 0.75rem; background: linear-gradient(135deg, var(--accent-purple), #6d28d9);" onclick="fetchCatalog()">Fetch Registered Model Catalog</button>
         </div>
         <div class="panel">
             <div class="panel-title">Registered Model Package Catalog</div>
-            <pre id="reg-output">// Model registry entries will appear here...</pre>
+            <pre id="reg-output">// Click 'Fetch Registered Model Catalog' or update status to view catalog...</pre>
         </div>
     </div>
 
@@ -133,7 +152,7 @@
                     <option value="true">Yes (Simulate 5xx Error Alarm)</option>
                 </select>
             </div>
-            <button class="action-btn" onclick="submitCanary()">Execute Traffic Shift</button>
+            <button class="action-btn" id="canary-btn" onclick="submitCanary()">Execute Traffic Shift</button>
         </div>
         <div class="panel">
             <div class="panel-title">Traffic Shifting & Alarm Rollback Status</div>
@@ -148,63 +167,179 @@
             try {
                 const res = await fetch("config.json");
                 const data = await res.json();
-                if (data.api_endpoint) apiEndpoint = data.api_endpoint;
-            } catch (e) { console.log("Using default API endpoint"); }
+                if (data.api_endpoint) apiEndpoint = data.api_endpoint.replace(/\/$/, "");
+            } catch (e) {
+                console.log("Using default API endpoint");
+            }
+            await checkHealth();
         }
-        loadConfig();
 
-        function switchTab(tabId) {
+        async function checkHealth() {
+            const statusDot = document.getElementById("status-dot");
+            const statusText = document.getElementById("status-text");
+            try {
+                const res = await fetch(`${apiEndpoint}/health`);
+                if (res.ok) {
+                    const data = await res.json();
+                    statusDot.classList.remove("disconnected");
+                    statusText.textContent = `Connected: API Gateway (${data.service})`;
+                } else {
+                    throw new Error("HTTP " + res.status);
+                }
+            } catch (e) {
+                statusDot.classList.add("disconnected");
+                statusText.textContent = `Offline: ${apiEndpoint}`;
+            }
+        }
+
+        function switchTab(evt, tabId) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById(tabId).classList.add('active');
+            if (evt && evt.target) {
+                evt.target.classList.add('active');
+            }
+            const targetContent = document.getElementById(tabId);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
         }
 
         async function submitFineTuning() {
+            const btn = document.getElementById('ft-btn');
+            const output = document.getElementById('ft-output');
+            btn.disabled = true;
+            output.classList.remove('error-output');
+            output.textContent = "// Submitting fine-tuning customization job to Bedrock...\n// Please wait...";
+            
             const payload = {
                 job_name: document.getElementById('ft-job-name').value,
                 custom_model_name: document.getElementById('ft-model-name').value,
                 base_model_id: document.getElementById('ft-base-model').value
             };
-            const res = await fetch(`${apiEndpoint}/finetuning/create`, {
-                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            document.getElementById('ft-output').textContent = JSON.stringify(data, null, 2);
+
+            try {
+                const res = await fetch(`${apiEndpoint}/finetuning/create`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.classList.add('error-output');
+                output.textContent = `// ERROR: Unable to complete Fine-Tuning Job\n${err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function submitEvaluation() {
+            const btn = document.getElementById('eval-btn');
+            const output = document.getElementById('eval-output');
+            btn.disabled = true;
+            output.classList.remove('error-output');
+            output.textContent = "// Running automated quality gate & toxicity evaluation...\n// Please wait...";
+
             const payload = { model_id: document.getElementById('eval-model-id').value };
-            const res = await fetch(`${apiEndpoint}/model/evaluate`, {
-                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            document.getElementById('eval-output').textContent = JSON.stringify(data, null, 2);
+
+            try {
+                const res = await fetch(`${apiEndpoint}/model/evaluate`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.classList.add('error-output');
+                output.textContent = `// ERROR: Evaluation Failed\n${err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function updateRegistry() {
+            const btn = document.getElementById('reg-btn');
+            const output = document.getElementById('reg-output');
+            btn.disabled = true;
+            output.classList.remove('error-output');
+            output.textContent = "// Updating SageMaker Model Registry governance status...\n// Please wait...";
+
             const payload = {
                 model_version: parseInt(document.getElementById('reg-version').value),
                 approval_status: document.getElementById('reg-status').value
             };
-            const res = await fetch(`${apiEndpoint}/registry/approve`, {
-                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            document.getElementById('reg-output').textContent = JSON.stringify(data, null, 2);
+
+            try {
+                const res = await fetch(`${apiEndpoint}/registry/approve`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.classList.add('error-output');
+                output.textContent = `// ERROR: Model Registry Update Failed\n${err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function fetchCatalog() {
+            const btn = document.getElementById('cat-btn');
+            const output = document.getElementById('reg-output');
+            btn.disabled = true;
+            output.classList.remove('error-output');
+            output.textContent = "// Querying SageMaker Model Package Group catalog...\n// Please wait...";
+
+            try {
+                const res = await fetch(`${apiEndpoint}/registry/list`);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.classList.add('error-output');
+                output.textContent = `// ERROR: Unable to fetch model catalog\n${err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function submitCanary() {
+            const btn = document.getElementById('canary-btn');
+            const output = document.getElementById('canary-output');
+            btn.disabled = true;
+            output.classList.remove('error-output');
+            output.textContent = "// Executing zero-downtime canary traffic shift...\n// Please wait...";
+
             const payload = {
                 model_version: parseInt(document.getElementById('canary-version').value),
                 simulate_alarm_trigger: document.getElementById('canary-alarm').value === "true"
             };
-            const res = await fetch(`${apiEndpoint}/deployment/canary`, {
-                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            document.getElementById('canary-output').textContent = JSON.stringify(data, null, 2);
+
+            try {
+                const res = await fetch(`${apiEndpoint}/deployment/canary`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.classList.add('error-output');
+                output.textContent = `// ERROR: Canary Deployment Failed\n${err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
         }
+
+        // Initialize configuration on page load
+        window.addEventListener("DOMContentLoaded", loadConfig);
     </script>
 </body>
 </html>

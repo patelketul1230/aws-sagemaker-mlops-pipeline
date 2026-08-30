@@ -42,3 +42,14 @@ Fine-tuning foundation models without automated MLOps leads to governance risks,
 - **Evaluation:** `BedrockModelEvaluator` calculates Toxicity, ROUGE-L, BLEU, and Accuracy.
 - **Registry:** `SageMakerModelRegistry` updates approval status and issues SHA-256 signatures.
 - **Canary Rollout:** `CanaryDeploymentManager` shifts traffic gradually and rolls back on CloudWatch alarm trigger.
+
+---
+
+## Visual Workflow Demonstrations
+
+- **Fine-Tuning Playground:** `docs/assets/mlops_bedrock_finetuning.png`
+- **Evaluation & Quality Gates:** `docs/assets/mlops_model_evaluation.png`
+- **Model Registry Governance:** `docs/assets/mlops_model_registry.png`
+- **Canary Traffic Shifting:** `docs/assets/mlops_canary_deployment.png`
+- **Alarm Rollback Recovery:** `docs/assets/mlops_canary_rollback.png`
+

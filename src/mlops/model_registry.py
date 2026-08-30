@@ -19,14 +19,16 @@ class SageMakerModelRegistry:
         default_models = [
             {
                 "model_version": 1,
-                "model_arn": "arn:aws:sagemaker:us-east-1:123456789012:model-package/enterprise-bedrock-models/1",
+                "custom_model_name": "llama3-8b-instruct-base",
+                "model_arn": "arn:aws:sagemaker:us-east-1:302524630010:model-package/enterprise-bedrock-models/1",
                 "approval_status": "APPROVED",
                 "accuracy": 0.912,
                 "signature": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
             },
             {
                 "model_version": 2,
-                "model_arn": "arn:aws:sagemaker:us-east-1:123456789012:model-package/enterprise-bedrock-models/2",
+                "custom_model_name": "llama3-8b-custom-finetuned",
+                "model_arn": "arn:aws:sagemaker:us-east-1:302524630010:model-package/enterprise-bedrock-models/2",
                 "approval_status": "PENDING_MANUAL_APPROVAL",
                 "accuracy": 0.934,
                 "signature": "sha256:88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589"
@@ -35,7 +37,7 @@ class SageMakerModelRegistry:
         for m in default_models:
             self.registry.append(m)
 
-    def register_model_package(self, model_version: int, accuracy: float, artifact_uri: str) -> Dict[str, Any]:
+    def register_model_package(self, model_version: int, accuracy: float, artifact_uri: str, custom_model_name: Optional[str] = None) -> Dict[str, Any]:
         """
         Registers model version and generates cryptographic SHA-256 signature.
         """
@@ -44,7 +46,8 @@ class SageMakerModelRegistry:
 
         record = {
             "model_version": model_version,
-            "model_arn": f"arn:aws:sagemaker:us-east-1:123456789012:model-package/{self.package_group_name}/{model_version}",
+            "custom_model_name": custom_model_name or f"custom-model-v{model_version}",
+            "model_arn": f"arn:aws:sagemaker:us-east-1:302524630010:model-package/{self.package_group_name}/{model_version}",
             "approval_status": "PENDING_MANUAL_APPROVAL",
             "accuracy": accuracy,
             "signature": signature

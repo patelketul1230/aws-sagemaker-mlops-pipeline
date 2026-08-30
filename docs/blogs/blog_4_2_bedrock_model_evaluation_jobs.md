@@ -22,6 +22,8 @@ This article details how to execute **AWS Bedrock Automated Model Evaluation Job
 | **ROUGE-L** | `>= 0.80` | Longest common subsequence recall against baseline text. |
 | **BLEU Score** | `>= 0.75` | N-gram precision score for text generation quality. |
 
+![Bedrock Model Evaluation Report](../assets/mlops_model_evaluation.png)
+
 ---
 
 ## Automated Quality Gate

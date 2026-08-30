@@ -1,4 +1,4 @@
-.PHONY: help install test deploy destroy ui clean
+.PHONY: help install test package deploy destroy ui clean
 
 VENV = .venv
 PYTHON = $(VENV)/bin/python3
@@ -9,6 +9,7 @@ help:
 	@echo "AWS SageMaker & Bedrock Fine-Tuning MLOps Pipeline"
 	@echo "  make install  - Create venv and install dependencies"
 	@echo "  make test     - Execute pytest test suite"
+	@echo "  make package  - Build Lambda deployment zip package with dependencies"
 	@echo "  make deploy   - Deploy infrastructure via Terraform"
 	@echo "  make ui       - Sync config and launch interactive Web UI Playground"
 	@echo "  make destroy  - Destroy AWS infrastructure"
@@ -21,7 +22,17 @@ install:
 test:
 	PYTHONPATH=. $(PYTEST) tests/ -v
 
-deploy:
+package:
+	@echo "Building Lambda deployment package with dependencies..."
+	@rm -rf build_package lambda_function.zip
+	@mkdir -p build_package
+	$(PIP) install -r requirements.txt -t build_package/ --quiet
+	cp -r src build_package/
+	cd build_package && zip -r ../lambda_function.zip . -q
+	rm -rf build_package
+	@echo "lambda_function.zip created successfully."
+
+deploy: package
 	@echo "Deploying AWS SageMaker & Bedrock MLOps Pipeline via Terraform..."
 	cd terraform && terraform init && terraform apply -auto-approve
 	@echo "Syncing Web UI configuration with Terraform state..."

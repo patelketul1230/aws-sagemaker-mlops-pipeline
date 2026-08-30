@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Bedrock & SageMaker MLOps Pipeline Playground</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-card: #131b2e;
+            --accent-primary: #3b82f6;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-red: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-main); min-height: 100vh; padding: 2rem; }
+        header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; }
+        h1 { font-size: 1.5rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.75rem; }
+        .badge { background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple)); padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .nav-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .tab-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+        .tab-btn.active, .tab-btn:hover { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; }
+        .panel-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: #fff; }
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        input, select { width: 100%; padding: 0.75rem; background: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 0.9rem; }
+        button.action-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, var(--accent-primary), #2563eb); border: none; border-radius: 6px; color: #fff; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button.action-btn:hover { opacity: 0.9; }
+        pre { background: #080c14; padding: 1rem; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #34d399; overflow-x: auto; max-height: 400px; }
+        .metric-card { display: flex; justify-content: space-between; padding: 0.75rem; background: #080c14; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🤖 AWS Bedrock & SageMaker MLOps Playground</h1>
+        <div class="badge">AWS MLOPs v1.0</div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-finetune')">Bedrock Fine-Tuning</button>
+        <button class="tab-btn" onclick="switchTab('tab-eval')">Model Evaluation Jobs</button>
+        <button class="tab-btn" onclick="switchTab('tab-registry')">Model Registry Governance</button>
+        <button class="tab-btn" onclick="switchTab('tab-canary')">Canary Deployment</button>
+    </div>
+
+    <!-- Tab 1: Fine-Tuning -->
+    <div id="tab-finetune" class="tab-content active">
+        <div class="panel">
+            <div class="panel-title">Submit Bedrock Model Customization Job</div>
+            <div class="form-group">
+                <label>Job Name</label>
+                <input type="text" id="ft-job-name" value="bedrock-llama3-custom-v1">
+            </div>
+            <div class="form-group">
+                <label>Custom Model Name</label>
+                <input type="text" id="ft-model-name" value="llama3-8b-custom-finetuned">
+            </div>
+            <div class="form-group">
+                <label>Base Model</label>
+                <select id="ft-base-model">
+                    <option value="meta.llama3-8b-instruct-v1:0">Meta Llama 3 8B Instruct</option>
+                    <option value="amazon.titan-text-express-v1">Amazon Titan Text Express</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="submitFineTuning()">Launch Fine-Tuning Job</button>
+        </div>
+        <div class="panel">
+            <div class="panel-title">Job Execution Output</div>
+            <pre id="ft-output">// Fine-Tuning status will appear here...</pre>
+        </div>
+    </div>
+
+    <!-- Tab 2: Evaluation -->
+    <div id="tab-eval" class="tab-content">
+        <div class="panel">
+            <div class="panel-title">Run Automated Bedrock Model Evaluation</div>
+            <div class="form-group">
+                <label>Target Model Identifier</label>
+                <input type="text" id="eval-model-id" value="llama3-8b-custom-finetuned">
+            </div>
+            <button class="action-btn" onclick="submitEvaluation()">Run Evaluation Job</button>
+        </div>
+        <div class="panel">
+            <div class="panel-title">Toxicity, ROUGE & Quality Gate Report</div>
+            <pre id="eval-output">// Model evaluation scores will appear here...</pre>
+        </div>
+    </div>
+
+    <!-- Tab 3: Model Registry -->
+    <div id="tab-registry" class="tab-content">
+        <div class="panel">
+            <div class="panel-title">SageMaker Model Package Governance</div>
+            <div class="form-group">
+                <label>Model Version</label>
+                <input type="number" id="reg-version" value="2">
+            </div>
+            <div class="form-group">
+                <label>Approval Action</label>
+                <select id="reg-status">
+                    <option value="APPROVED">APPROVED</option>
+                    <option value="REJECTED">REJECTED</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="updateRegistry()">Update Approval Status</button>
+        </div>
+        <div class="panel">
+            <div class="panel-title">Registered Model Package Catalog</div>
+            <pre id="reg-output">// Model registry entries will appear here...</pre>
+        </div>
+    </div>
+
+    <!-- Tab 4: Canary Deployment -->
+    <div id="tab-canary" class="tab-content">
+        <div class="panel">
+            <div class="panel-title">Zero-Downtime Canary Deployment</div>
+            <div class="form-group">
+                <label>Target Model Version</label>
+                <input type="number" id="canary-version" value="2">
+            </div>
+            <div class="form-group">
+                <label>Simulate Alarm Rollback</label>
+                <select id="canary-alarm">
+                    <option value="false">No (Normal Deployment)</option>
+                    <option value="true">Yes (Simulate 5xx Error Alarm)</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="submitCanary()">Execute Traffic Shift</button>
+        </div>
+        <div class="panel">
+            <div class="panel-title">Traffic Shifting & Alarm Rollback Status</div>
+            <pre id="canary-output">// Canary deployment steps will appear here...</pre>
+        </div>
+    </div>
+
+    <script>
+        let apiEndpoint = "http://localhost:8000";
+
+        async function loadConfig() {
+            try {
+                const res = await fetch("config.json");
+                const data = await res.json();
+                if (data.api_endpoint) apiEndpoint = data.api_endpoint;
+            } catch (e) { console.log("Using default API endpoint"); }
+        }
+        loadConfig();
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        async function submitFineTuning() {
+            const payload = {
+                job_name: document.getElementById('ft-job-name').value,
+                custom_model_name: document.getElementById('ft-model-name').value,
+                base_model_id: document.getElementById('ft-base-model').value
+            };
+            const res = await fetch(`${apiEndpoint}/finetuning/create`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            document.getElementById('ft-output').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function submitEvaluation() {
+            const payload = { model_id: document.getElementById('eval-model-id').value };
+            const res = await fetch(`${apiEndpoint}/model/evaluate`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            document.getElementById('eval-output').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function updateRegistry() {
+            const payload = {
+                model_version: parseInt(document.getElementById('reg-version').value),
+                approval_status: document.getElementById('reg-status').value
+            };
+            const res = await fetch(`${apiEndpoint}/registry/approve`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            document.getElementById('reg-output').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function submitCanary() {
+            const payload = {
+                model_version: parseInt(document.getElementById('canary-version').value),
+                simulate_alarm_trigger: document.getElementById('canary-alarm').value === "true"
+            };
+            const res = await fetch(`${apiEndpoint}/deployment/canary`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            document.getElementById('canary-output').textContent = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>
